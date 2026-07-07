@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  color        String
+  icon         String
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  type        TransactionType
+  amount      Decimal         @db.Decimal(12, 2)
+  description String
+  date        DateTime
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+model CreditCard {
+  id        String             @id @default(cuid())
+  name      String
+  color     String             @default("#3b82f6")
+  sortOrder Int                @default(0)
+  createdAt DateTime           @default(now())
+  charges   CreditCardCharge[]
+}
+
+model CreditCardCharge {
+  id                 String     @id @default(cuid())
+  creditCardId       String
+  creditCard         CreditCard @relation(fields: [creditCardId], references: [id], onDelete: Cascade)
+  monthKey           String
+  description        String
+  amount             Decimal    @db.Decimal(12, 2)
+  currentInstallment Int?
+  totalInstallments  Int?
+  sortOrder          Int        @default(0)
+  createdAt          DateTime   @default(now())
+
+  @@index([creditCardId, monthKey])
+}
+
+model CreditCardBudget {
+  monthKey  String  @id
+  salary    Decimal @db.Decimal(12, 2)
+  updatedAt DateTime @updatedAt
+}
